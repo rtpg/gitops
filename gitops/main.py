@@ -1,6 +1,10 @@
+import logging
+
 from invoke import Collection, Program, Task
 
 from . import __version__, core, shorthands
+
+logging.basicConfig(level=logging.INFO, format="%(message)s")
 
 version = __version__
 
