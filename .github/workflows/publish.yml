@@ -15,7 +15,6 @@ permissions:
 env:
   MISE_PYTHON_COMPILE: false
   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-  AWS_IAM_ROLE: ""
 
 jobs:
   build:
