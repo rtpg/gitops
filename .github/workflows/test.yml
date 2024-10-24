@@ -37,6 +37,7 @@ jobs:
       docker-prefix: test
       docker-tag-latest: false
       docker-image-platforms: linux/amd64
+      docker-push: false
       docker-repository: "305686791668.dkr.ecr.ap-southeast-2.amazonaws.com/gitops"
       command: echo $SECRET_ENV | base64 -d > cluster.key
 
