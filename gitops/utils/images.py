@@ -46,13 +46,17 @@ def get_latest_image(repository_name: str, prefix: str, ecr_repository: str | No
     image_tag = f"{prefix}-latest" if prefix else "latest"
 
     def add_image_to_results(image: "ImageDetailTypeDef") -> None:
+        """This function adds the image to the results list if it matches the prefix and is not the latest image.
+
+        We want to ignore the latest image tag otherwise we will never diff anything other than `develop-latest` etc.
+        """
         if prefix != "":
             if prefix_tags := [
-                tag for tag in image["imageTags"] if tag.startswith(prefix + "-") and "latest" not in tag
+                tag for tag in image["imageTags"] if tag.startswith(prefix + "-") and not tag.endswith("latest")
             ]:
                 results.append((prefix_tags[0], image["imagePushedAt"]))
         else:
-            if prefix_tags := [tag for tag in image["imageTags"] if "-" not in tag and "latest" not in tag]:
+            if prefix_tags := [tag for tag in image["imageTags"] if "-" not in tag and not tag.endswith("latest")]:
                 results.append((prefix_tags[0], image["imagePushedAt"]))
 
     try:
