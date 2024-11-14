@@ -33,6 +33,7 @@ jobs:
   publish_helm_chart:
     runs-on: ubuntu-latest
     needs: release-please
+    if: ${{ needs.release-please.outputs.server-version }} || ${{ needs.release-please.outputs.helm-version }}
     steps:
       - uses: actions/checkout@v3
       - name: Publish Helm charts
@@ -45,6 +46,7 @@ jobs:
     name: Publishes tag to pypi
     runs-on: ubuntu-latest
     needs: release-please
+    if: ${{ needs.release-please.outputs.cli-version }}
     steps:
       - uses: actions/checkout@v3
 
@@ -64,6 +66,7 @@ jobs:
     name: Build and Push Docker Image
     uses: uptick/actions/.github/workflows/ci.yaml@main
     needs: release-please
+    if: ${{ needs.release-please.outputs.server-version }}
     secrets:
       SECRET_ENV: "${{ secrets.CLUSTER_KEY }}"
     #https://github.com/uptick/actions/blob/main/.github/workflows/ci.yaml
