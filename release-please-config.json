@@ -13,7 +13,13 @@
       "gitops_server": {
         "package-name": "server",
         "release-type": "python",
-        "changelog-path": "gitops_server/CHANGELOG.md"
+        "changelog-path": "gitops_server/CHANGELOG.md",
+        "extra-files": [
+            {
+              "type": "yaml",
+              "path": "charts/gitops/chart.yaml"
+            }
+        ]
       },
       "charts/gitops": {
         "package-name": "helm",
