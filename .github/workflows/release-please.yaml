@@ -2,7 +2,7 @@ name: Release Please
 on:
   push:
     branches:
-      - main
+      - develop
 
 permissions:
   actions: read # Read the metrics
