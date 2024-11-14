@@ -1,16 +1,30 @@
 {
     "packages": {
-      "gitops": {
-        "package-name": "gitops",
-        "release-type": "python"
+      ".": {
+        "package-name": "cli",
+        "release-type": "python",
+        "changelog-path": "CHANGELOG.md",
+        "exclude-paths": [
+            "tests/",
+            "charts/gitops",
+            "gitops_server/"
+        ]
       },
       "gitops_server": {
-        "package-name": "gitops-server",
-        "release-type": "python"
+        "package-name": "server",
+        "release-type": "python",
+        "changelog-path": "gitops_server/CHANGELOG.md",
+        "extra-files": [
+            {
+              "type": "helm",
+              "path": "charts/gitops/chart.yaml"
+            }
+        ]
       },
-      "charts/gitops":{
-        "package-name": "gitops-chart",
-        "release-type": "helm"
+      "charts/gitops": {
+        "package-name": "helm",
+        "release-type": "helm",
+        "changelog-path": "charts/gitops/CHANGELOG.md"
       }
     }
 }

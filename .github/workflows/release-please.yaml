@@ -16,16 +16,63 @@ env:
   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
 jobs:
-  release_gitops_cli:
+  release-please:
     runs-on: ubuntu-latest
-    steps:
-      - uses: googleapis/release-please-action@v4
-        id: release
-        # Configured via: release-please-config.json and will update the manifest: .release-please-manifest.json
-        with: {}
     outputs:
-      # Root level release_created
-      release_created: ${{ steps.release.outputs.release_created }}
-      # Root level tag_name
-      tag_name: ${{ steps.release.outputs.tag_name }}
+      cli-release-created: ${{ steps.release.outputs['.--release_created'] }}
+      server-release-created: ${{ steps.release.outputs['gitops_server--release_created'] }}
+      helm-release-created: ${{ steps.release.outputs['charts/gitops--release_created'] }}
+      cli-version: ${{ steps.release.outputs['.--tag_name'] }}
+      server-version: ${{ steps.release.outputs['gitops_server--tag_name'] }}
+      helm-version: ${{ steps.release.outputs['charts/gitops--tag_name'] }}
       sha: ${{ steps.release.outputs.sha }}
+    steps:
+      - uses: google-github-actions/release-please-action@v4
+        id: release
+        with: {}
+  publish_helm_chart:
+    runs-on: ubuntu-latest
+    needs: release-please
+    steps:
+      - uses: actions/checkout@v3
+      - name: Publish Helm charts
+        uses: stefanprodan/helm-gh-pages@master
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          app_version: "${{ needs.release-please.outputs.server-version }}"
+          chart_version: "${{ needs.release-please.outputs.helm-version }}"
+  publish_to_pypi:
+    name: Publishes tag to pypi
+    runs-on: ubuntu-latest
+    needs: release-please
+    steps:
+      - uses: actions/checkout@v3
+
+      - uses: jdx/mise-action@v2
+        with:
+          install: true
+          cache: true
+          experimental: true
+
+      - run: |
+          mise run build
+        shell: bash
+
+      - name: Publish Pypi Package
+        uses: pypa/gh-action-pypi-publish@release/v1
+  publish_docker_image:
+    name: Build and Push Docker Image
+    uses: uptick/actions/.github/workflows/ci.yaml@main
+    needs: release-please
+    secrets:
+      SECRET_ENV: "${{ secrets.CLUSTER_KEY }}"
+    #https://github.com/uptick/actions/blob/main/.github/workflows/ci.yaml
+    with:
+      aws-iam-role-arn: "arn:aws:iam::305686791668:role/default-github-actions-ci-role"
+      docker-enabled: true
+      docker-context: "."
+      docker-tag: "${{ needs.release-please.outputs.server-version }}"
+      docker-tag-latest: true
+      docker-image-platforms: linux/amd64
+      docker-repository: "305686791668.dkr.ecr.ap-southeast-2.amazonaws.com/gitops"
+      command: echo $SECRET_ENV | base64 -d > cluster.key
