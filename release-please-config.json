@@ -1,0 +1,13 @@
+{
+    "packages": {
+      ".": {
+        "package-name": "gitops",
+        "release-type": "python",
+        "exclude-paths": [
+            "tests/",
+            "charts/",
+            "gitops_server/"
+        ]
+      }
+    }
+}
