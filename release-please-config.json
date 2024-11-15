@@ -17,7 +17,7 @@
         "extra-files": [
             {
               "type": "yaml",
-              "path": "charts/gitops/chart.yaml",
+              "path": "charts/gitops/Chart.yaml",
               "jsonpath": "$.appVersion"
             }
         ]
