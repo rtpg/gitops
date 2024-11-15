@@ -1,5 +1,5 @@
 {
-    ".": "0.12.1",
-    "gitops_server": "0.12.1",
-    "charts/gitops": "0.12.1"
+    ".": "0.13.0",
+    "gitops_server": "0.13.0",
+    "charts/gitops": "0.13.0"
 }
