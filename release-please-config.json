@@ -16,7 +16,7 @@
         "changelog-path": "gitops_server/CHANGELOG.md",
         "extra-files": [
             {
-              "type": "helm",
+              "type": "yaml",
               "path": "charts/gitops/chart.yaml"
             }
         ]
