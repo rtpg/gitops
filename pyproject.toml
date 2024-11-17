@@ -1,7 +1,7 @@
 
 [project]
 name = "gitops"
-version = "0.12.1"
+version = "0.13.0"
 description = "Manage multiple apps across one or more k8s clusters."
 requires-python = ">=3.12"
 readme = "README.md"
