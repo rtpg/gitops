@@ -2,6 +2,8 @@
 
 import logging
 import os
+import time
+from typing import Any
 
 import httpx
 from opentelemetry import trace
@@ -17,10 +19,7 @@ tracer = trace.get_tracer(__name__)
 logger = logging.getLogger(__name__)
 
 
-async def update_issue_from_deployment_url(
-    app: App,
-    deployment_url: str,
-) -> None:
+async def update_issue_from_deployment_url(app: App, deployment_url: str, **kwargs: Any) -> None:
     async with httpx.AsyncClient() as client:
         headers = github.get_headers()
         deployment_response = await client.get(deployment_url, headers=headers)
@@ -35,10 +34,12 @@ async def update_issue_from_deployment_url(
         try:
             response = await client.post(issue_url + "/labels", json={"labels": ["NODEPLOY"]}, headers=headers)
             response.raise_for_status()
+            dashboard_url = get_dashboard_url(
+                workspace_name=app.name, from_timestamp=kwargs.get("from_timestamp"), to_timestamp=time.time()
+            )
             comment = (
                 ":poop: Failed to deploy :poop:\n Applying `NODEPLOY` label to shutdown the server"
-                " and prevent deploys until it has been fixed.\nCheck migration logs at"
-                f" https://my.papertrailapp.com/systems/{app.name}-migration/events"
+                f" and prevent deploys until it has been fixed.\nCheck migration logs at {dashboard_url}"
             )
             response = await client.post(issue_url + "/comments", json={"body": comment}, headers=headers)
             response.raise_for_status()
@@ -47,11 +48,7 @@ async def update_issue_from_deployment_url(
             return
 
 
-async def handle_successful_deploy(
-    app: App,
-    result,
-    deployer,
-) -> UpdateAppResult:
+async def handle_successful_deploy(app: App, result, deployer, **kwargs) -> UpdateAppResult:
     github_deployment_url = str(app.values.get("github/deployment_url", ""))
     await github.update_deployment(
         github_deployment_url,
@@ -64,7 +61,27 @@ async def handle_successful_deploy(
 DEFAULT_USER_GROUP = SlackGroup("devops", "", "devops", os.environ.get("DEFAULT_SLACK_USER_GROUP_ID", "S5KVCGSGP"))
 
 
-async def handle_failed_deploy(app: App, result: UpdateAppResult, deployer) -> UpdateAppResult:
+def get_dashboard_url(
+    workspace_name: str, from_timestamp: float | None = None, to_timestamp: float | None = None
+) -> str:
+    DASHBOARD_URL = "https://grafana.onuptick.com/d/workforce-failed-deploys/workforce-failed-deploys?from={from_timestamp}&to={to_timestamp}&var-workspace={workspace_name}"
+
+    if from_timestamp:
+        from_timestamp_grafana = str(int(from_timestamp * 1000))
+    else:
+        from_timestamp_grafana = "now-6h"
+
+    if to_timestamp:
+        to_timestamp_grafana = str(int(to_timestamp * 1000))
+    else:
+        to_timestamp_grafana = "now"
+
+    return DASHBOARD_URL.format(
+        workspace_name=workspace_name, from_timestamp=from_timestamp_grafana, to_timestamp=to_timestamp_grafana
+    )
+
+
+async def handle_failed_deploy(app: App, result: UpdateAppResult, deployer, **kwargs) -> UpdateAppResult:
     github_deployment_url = str(app.values.get("github/deployment_url", ""))
     if github_deployment_url:
         await github.update_deployment(
@@ -72,7 +89,7 @@ async def handle_failed_deploy(app: App, result: UpdateAppResult, deployer) -> U
             status=github.STATUSES.failure,
             description=f"Failed to deploy app. {result['output']}",
         )
-        await update_issue_from_deployment_url(app, github_deployment_url)
+        await update_issue_from_deployment_url(app, github_deployment_url, **kwargs)
 
     email = deployer.author_email
 
@@ -83,7 +100,7 @@ async def handle_failed_deploy(app: App, result: UpdateAppResult, deployer) -> U
             await find_commiter_slack_user(name=deployer.author_name, email=deployer.author_email) or DEFAULT_USER_GROUP
         )
     slack_user_msg = f" {slack_user} " if slack_user else ""
-    log_msg = f"<https://my.papertrailapp.com/systems/{app.name}-migration/events|(Migration Logs)>"
+    log_msg = f"<{get_dashboard_url(workspace_name=app.name, from_timestamp=kwargs.get("from_timestamp"), to_timestamp=time.time())}|(Deployment Logs)>"
     result["slack_message"] = (
         f"Failed to deploy app `{result['app_name']}` for cluster"
         f" `{settings.CLUSTER_NAME}` :rotating_light:"
