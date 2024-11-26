@@ -3,6 +3,7 @@ import json
 import logging
 import os
 import tempfile
+import time
 import uuid
 
 from opentelemetry import trace
@@ -40,7 +41,7 @@ async def post_init_summary(source, username, added_apps, updated_apps, removed_
 @tracer.start_as_current_span("post_result")
 async def post_result(app: App, result: UpdateAppResult, deployer: "Deployer", **kwargs):
     if result["exit_code"] != 0:
-        deploy_result = await handle_failed_deploy(app, result, deployer)
+        deploy_result = await handle_failed_deploy(app, result, deployer, **kwargs)
         message = (
             deploy_result["slack_message"]
             or f"Failed to deploy app `{result['app_name']}` for cluster `{settings.CLUSTER_NAME}`:\n>>>{result['output']}"
@@ -170,6 +171,7 @@ class Deployer:
 
             async with self.semaphore:
                 logger.info(f"Deploying app {app.name!r}.")
+                from_timestamp = time.time()
                 if app.chart.type == "git":
                     span.set_attribute("gitops.chart.type", "git")
                     assert app.chart.git_repo_url
@@ -224,7 +226,7 @@ class Deployer:
 
                 update_result = UpdateAppResult(app_name=app.name, slack_message="", **result)
 
-                await post_result(app=app, result=update_result, deployer=self)
+                await post_result(app=app, result=update_result, deployer=self, from_timestamp=from_timestamp)
             return update_result
 
     def calculate_app_deltas(self):
