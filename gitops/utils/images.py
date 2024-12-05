@@ -25,9 +25,7 @@ def get_image(tag: str) -> str:
 
 
 @lru_cache
-def get_latest_image(
-    repository_name: str, prefix: str, ecr_repository: str | None = None
-) -> str | None:  # noqa:C901
+def get_latest_image(repository_name: str, prefix: str, ecr_repository: str | None = None) -> str | None:  # noqa:C901
     """Finds latest image in ECR with the given prefix and returns the image tag
 
     param ecr_repository is expected in this format: 610829907584.dkr.ecr.ap-southeast-2.amazonaws.com
@@ -54,17 +52,11 @@ def get_latest_image(
         """
         if prefix != "":
             if prefix_tags := [
-                tag
-                for tag in image["imageTags"]
-                if tag.startswith(prefix + "-") and not tag.endswith("latest")
+                tag for tag in image["imageTags"] if tag.startswith(prefix + "-") and not tag.endswith("latest")
             ]:
                 results.append((prefix_tags[0], image["imagePushedAt"]))
         else:
-            if prefix_tags := [
-                tag
-                for tag in image["imageTags"]
-                if "-" not in tag and not tag.endswith("latest")
-            ]:
+            if prefix_tags := [tag for tag in image["imageTags"] if "-" not in tag and not tag.endswith("latest")]:
                 results.append((prefix_tags[0], image["imagePushedAt"]))
 
     try:
@@ -74,9 +66,7 @@ def get_latest_image(
             **describe_image_args,  # type: ignore
         )["imageDetails"][0]
         # TODO: Remove this check after we've fully migrated to the new image tagging scheme
-        if image["imagePushedAt"] < datetime.datetime(
-            2024, 9, 1, 0, 0, 0, tzinfo=datetime.timezone.utc
-        ):
+        if image["imagePushedAt"] < datetime.datetime(2024, 9, 1, 0, 0, 0, tzinfo=datetime.timezone.utc):
             logger.warning(f"Image {image_tag} is too old to be considered latest.")
             raise ValueError("Image is too old")
 
@@ -94,9 +84,7 @@ def get_latest_image(
                 add_image_to_results(image)
     if not results:
         if prefix:
-            logger.info(
-                f'No images found in repository: {repository_name} with tag "{prefix}-*".'
-            )
+            logger.info(f'No images found in repository: {repository_name} with tag "{prefix}-*".')
         else:
             logger.info(f"No images found in repository: {repository_name}")
         return None
@@ -126,6 +114,4 @@ def color_hash(bit: str) -> str:
         Fore.MAGENTA,
         Fore.CYAN,
         Fore.WHITE,
-    ][
-        int.from_bytes(md5(bit.encode()).digest(), "big") % 7
-    ]  # noqa: S324
+    ][int.from_bytes(md5(bit.encode()).digest(), "big") % 7]  # noqa: S324
