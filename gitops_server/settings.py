@@ -10,3 +10,6 @@ SLACK_API_USERS_URL = os.environ.get("SLACK_API_USERS_URL", "https://slack.com/a
 SLACK_TOKEN = os.environ.get("SLACK_TOKEN")
 # The slack channel ID starts with C
 SLACK_CHANNEL_ID = os.environ.get("SLACK_CHANNEL_ID", "")
+
+# How many parallel deploys can be done at once
+GITOPS_MAX_PARALLEL_DEPLOYS = os.environ.get("GITOPS_MAX_PARALLEL_DEPLOYS", "5")

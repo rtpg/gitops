@@ -22,7 +22,6 @@ tracer = trace.get_tracer(__name__)
 BASE_REPO_DIR = "/var/gitops/repos"
 ROLE_ARN = f"arn:aws:iam::{settings.ACCOUNT_ID}:role/GitopsAccess"
 logger = logging.getLogger("gitops")
-GITOPS_MAX_PARALLEL_DEPLOYS = os.environ.get("GITOPS_MAX_PARALLEL_DEPLOYS", "5")
 MAX_HELM_HISTORY = 3
 
 
@@ -64,7 +63,7 @@ class Deployer:
         self.skip_migrations = skip_migrations
         # Max parallel helm installs at a time
         # Kube api may rate limit otherwise
-        self.semaphore = asyncio.Semaphore(int(GITOPS_MAX_PARALLEL_DEPLOYS))
+        self.semaphore = asyncio.Semaphore(int(settings.GITOPS_MAX_PARALLEL_DEPLOYS))
 
         # Track which ones we've deployed and which ones failed
         self.successful_apps: set[str] = set()
