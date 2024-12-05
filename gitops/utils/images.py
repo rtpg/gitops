@@ -28,7 +28,7 @@ def get_image(tag: str) -> str:
 def get_latest_image(repository_name: str, prefix: str, ecr_repository: str | None = None) -> str | None:  # noqa:C901
     """Finds latest image in ECR with the given prefix and returns the image tag
 
-    param ecr_repository is expected in this format: 305686791668.dkr.ecr.ap-southeast-2.amazonaws.com
+    param ecr_repository is expected in this format: 610829907584.dkr.ecr.ap-southeast-2.amazonaws.com
     """
     describe_image_args = {}
     region_name = None
