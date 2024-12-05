@@ -81,7 +81,7 @@ def bump(  # noqa: C901
                 new_image_prefix = app.image_prefix
             else:
                 new_image_prefix = prefix
-            new_image_tag = get_latest_image(app.image_repository_name, new_image_prefix)
+            new_image_tag = get_latest_image(app.image_repository_name, new_image_prefix, app.image_repository)
         else:
             new_image_tag = image_tag
 
