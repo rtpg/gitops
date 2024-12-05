@@ -4,12 +4,17 @@ import os
 from collections.abc import Iterable
 
 import httpx
+import slack_sdk
 
 logger = logging.getLogger("gitops")
 
 SLACK_URL = os.environ.get("SLACK_URL")
 SLACK_API_USERS_URL = os.environ.get("SLACK_API_USERS_URL", "https://slack.com/api/users.list")
 SLACK_TOKEN = os.environ.get("SLACK_TOKEN")
+# The slack channel ID starts with C
+SLACK_CHANNEL_ID = os.environ.get("SLACK_CHANNEL_ID", "")
+
+client = slack_sdk.WebClient(token=SLACK_TOKEN)
 
 
 @dataclasses.dataclass
@@ -28,20 +33,41 @@ class SlackGroup(SlackUser):
         return f"<!subteam^{self.id}|{self.name}>"
 
 
-async def post(message: str) -> None:
+async def post(message: str) -> str | None:
     """Post a message to a slack channel
 
     Uses the environment variable `SLACK_URL` to know which channel to post to.
     This URL is obtained by registering an integration with Slack.
+
+    https://api.slack.com/methods/chat.postMessage
     """
     logger.info("POSTING TO SLACK")
-    data = {"text": message}
-    async with httpx.AsyncClient() as client:
-        if SLACK_URL:
-            response = await client.post(SLACK_URL, json=data)
-            if response.status_code >= 300:
-                logger.warning("Failed to post a message to slack (see below):")
-                logger.error(f"{message}", exc_info=True)
+    if SLACK_TOKEN and SLACK_CHANNEL_ID:
+        response = client.chat_postMessage(channel=SLACK_CHANNEL_ID, text=message)
+        if response.status_code >= 300:
+            logger.warning("Failed to post a message to slack (see below):")
+            logger.error(f"{message}", exc_info=True)
+        else:
+            return response.data["ts"]  # type: ignore
+    return None
+
+
+async def update(*, ts: str, message: str) -> str | None:
+    """Update an existing  message to a slack channel
+
+    Uses the environment variable `SLACK_URL` to know which channel to post to.
+    This URL is obtained by registering an integration with Slack.
+
+    https://api.slack.com/methods/chat.update
+    """
+    if SLACK_TOKEN and SLACK_CHANNEL_ID:
+        response = client.chat_update(channel=SLACK_CHANNEL_ID, ts=ts, text=message)
+        if response.status_code >= 300:
+            logger.warning("Failed to post a message to slack (see below):")
+            logger.error(f"{message}", exc_info=True)
+        else:
+            return response.data["ts"]  # type: ignore
+    return None
 
 
 async def find_commiter_slack_user(name: str, email: str) -> SlackUser | None:
