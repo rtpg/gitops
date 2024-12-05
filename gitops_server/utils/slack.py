@@ -43,9 +43,6 @@ async def post(message: str) -> str | None:
 async def update(*, ts: str, message: str) -> str | None:
     """Update an existing  message to a slack channel
 
-    Uses the environment variable `SLACK_URL` to know which channel to post to.
-    This URL is obtained by registering an integration with Slack.
-
     https://api.slack.com/methods/chat.update
     """
     if settings.SLACK_TOKEN and settings.SLACK_CHANNEL_ID:

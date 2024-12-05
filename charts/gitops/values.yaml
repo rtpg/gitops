@@ -7,10 +7,11 @@ environment:
   CLUSTER_NAME: "test"
   # Specify the timezone for logging purposes. EG: Australia/Melbourne
   TZ: "UTC"
+  # The channel id to send slack messages to
+  SLACK_CHANNEL_ID: ""
 
 secrets:
   ACCOUNT_ID: ""
-  SLACK_URL: ""
   SLACK_TOKEN: ""
   GITHUB_OAUTH_TOKEN: ""
   GITHUB_WEBHOOK_KEY: ""
