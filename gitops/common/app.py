@@ -43,7 +43,9 @@ class App:
         if path:
             deployments = load_yaml(os.path.join(path, "deployment.yml"))
             if load_secrets:
-                secrets = load_yaml(os.path.join(path, "secrets.yml")).get("secrets", {})
+                secrets = load_yaml(os.path.join(path, "secrets.yml")).get(
+                    "secrets", {}
+                )
         deployments = deployments or {}
         secrets = secrets or {}
         self.values = self._make_values(deployments, secrets)
@@ -55,7 +57,8 @@ class App:
             type(self) == type(other)  # noqa
             and isinstance(other, App)
             and self.name == other.name
-            and json.dumps(self.values, sort_keys=True) == json.dumps(other.values, sort_keys=True)
+            and json.dumps(self.values, sort_keys=True)
+            == json.dumps(other.values, sort_keys=True)
         )
 
     def __repr__(self) -> str:
@@ -77,9 +80,16 @@ class App:
 
     def _make_values(self, deployments: dict, secrets: dict[str, str]) -> dict:
         def encode(value: str) -> str:
-            return b64encode(str(value).encode()).decode() if self.encode_secrets else value
+            return (
+                b64encode(str(value).encode()).decode()
+                if self.encode_secrets
+                else value
+            )
 
-        values = {**deployments, "secrets": {**{k: encode(v) for k, v in secrets.items()}}}
+        values = {
+            **deployments,
+            "secrets": {**{k: encode(v) for k, v in secrets.items()}},
+        }
 
         image = self._make_image(deployments)
         if image:
@@ -101,7 +111,7 @@ class App:
 
     @property
     def image(self) -> str:
-        """[305686791668.dkr.ecr.ap-southeast-2.amazonaws.com/uptick:yoink-9f03ac80f3]"""
+        """[610829907584.dkr.ecr.ap-southeast-2.amazonaws.com/uptick:yoink-9f03ac80f3]"""
         image = self.values.get("image", "")
         if isinstance(image, dict):
             return f"{image['repository']}:{image.get('tag','latest')}"
@@ -110,23 +120,23 @@ class App:
 
     @property
     def image_repository_name(self) -> str:
-        """305686791668.dkr.ecr.ap-southeast-2.amazonaws.com/[uptick]:yoink-9f03ac80f3"""
+        """610829907584.dkr.ecr.ap-southeast-2.amazonaws.com/[uptick]:yoink-9f03ac80f3"""
         return self.image.split(":")[0].split("/")[-1]
 
     @property
     def image_repository(self) -> str:
-        """[305686791668.dkr.ecr.ap-southeast-2.amazonaws.com]/uptick:yoink-9f03ac80f3"""
+        """[610829907584.dkr.ecr.ap-southeast-2.amazonaws.com]/uptick:yoink-9f03ac80f3"""
         return self.image.split("/")[0]
 
     @property
     def image_tag(self) -> str:
-        """305686791668.dkr.ecr.ap-southeast-2.amazonaws.com/uptick:[yoink-9f03ac80f3]"""
+        """610829907584.dkr.ecr.ap-southeast-2.amazonaws.com/uptick:[yoink-9f03ac80f3]"""
         return self.image.split(":")[-1]
 
     @property
     def image_prefix(self) -> str:
         """Gets the image prefix portion of {prefix}-{git hash}
-        305686791668.dkr.ecr.ap-southeast-2.amazonaws.com/uptick:[yoink]-9f03ac80f3
+        610829907584.dkr.ecr.ap-southeast-2.amazonaws.com/uptick:[yoink]-9f03ac80f3
 
         eg: qa-server-12345 -> qa-server
         """
@@ -144,7 +154,11 @@ class App:
 
     @property
     def service_account_name(self) -> str:
-        return self.values.get("serviceAccount", {}).get("name") or self.values.get("serviceAccountName") or "default"
+        return (
+            self.values.get("serviceAccount", {}).get("name")
+            or self.values.get("serviceAccountName")
+            or "default"
+        )
 
     @property
     def secrets(self) -> dict[str, str]:
@@ -190,7 +204,9 @@ class Chart:
             self.version = definition.get("version")
             self.path = definition.get("path")
         else:
-            raise Exception("Chart definition must be either a dict or string. Instead it is: {definition}")
+            raise Exception(
+                "Chart definition must be either a dict or string. Instead it is: {definition}"
+            )
 
         if self.git_repo_url and "@" in self.git_repo_url:
             self.git_repo_url, self.git_sha = self.git_repo_url.split("@")
