@@ -16,9 +16,9 @@
         "changelog-path": "CHANGELOG.md",
         "extra-files": [
             {
-              "type": "yaml",
-              "path": "charts/gitops/Chart.yaml",
-              "jsonpath": "$.appVersion"
+                "type": "yaml",
+                "path": "../charts/gitops/Chart.yaml",
+                "jsonpath": "$.appVersion"
             }
         ]
       },
