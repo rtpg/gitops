@@ -40,7 +40,7 @@ class TestDeploy:
             r" --namespace=mynamespace sample-app-\d mock-repo",
             run_mock.call_args_list[3][0][0],
         )
-        assert post_mock.call_count == 4
+        assert post_mock.call_count == 2
 
     @patch("gitops_server.workers.deployer.deploy.run")
     @patch("gitops_server.workers.deployer.deploy.Deployer.post_result")
@@ -100,7 +100,7 @@ class TestDeploy:
             r" --namespace=mynamespace sample-app-\d mock-repo",
             run_mock.call_args_list[3][0][0],
         )
-        assert post_mock.call_count == 4
+        assert post_mock.call_count == 2
 
 
 class TestLoadAppDefinitions:

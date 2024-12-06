@@ -69,7 +69,7 @@ class Deployer:
         self.successful_apps: set[str] = set()
         self.failed_apps: set[str] = set()
 
-        self.post_ts = None
+        self.post_ts: str | None = None
 
     @classmethod
     async def from_push_event(cls, push_event):
@@ -107,7 +107,7 @@ class Deployer:
             f"Running deployment for these deltas: A{list(self.added_apps)}, U{list(self.updated_apps)},"
             f" R{list(self.removed_apps)}"
         )
-        self.post_ts = await self.post_deploy_summary()
+        await self.post_deploy_summary()
         update_results = await asyncio.gather(
             *[
                 self.update_app_deployment(self.current_app_definitions.apps[app_name])
@@ -232,10 +232,14 @@ class Deployer:
             self.successful_apps.add(app.name)
             await handle_successful_deploy(app, result, deployer)
 
-        await self.post_deploy_summary()
+        # TODO: Fix this in the future. We want to update the message with the latest status.
+        # But we can't because of the messge length (when messaging > 4000 characters)
+        # We need to figure out a better way to update the current status (especially when it is split over multiple messages)
+        # Maybe a grafana dashboard? Or maybe a count / eta...
+        # await self.post_deploy_summary()
 
     @tracer.start_as_current_span("post_init_summary")
-    async def post_deploy_summary(self):
+    async def post_deploy_summary(self) -> None:
         def get_app_formatted(app: str) -> str:
             if app in self.successful_apps:
                 return f":tick: `{app}`"
@@ -254,7 +258,8 @@ class Deployer:
             f" `{settings.CLUSTER_NAME}`, the following apps will be updated:{deltas}\nCommit Message:"
             f" {self.commit_message}"
         )
+        # We have a problem here; we can't update a message if it is > 4000 characters long.
         if not self.post_ts:
-            await slack.post(message=message)
+            self.post_ts = await slack.post(message=message)
         else:
-            await slack.update(ts=self.ts, message=message)
+            await slack.update(ts=self.post_ts, message=message)
