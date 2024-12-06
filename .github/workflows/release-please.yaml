@@ -39,8 +39,6 @@ jobs:
       - uses: actions/checkout@v4
       - name: Publish Helm charts
         uses: helm/chart-releaser-action@v1.6.0
-        with:
-          charts_dir: charts/gitops
         env:
           CR_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
   publish_to_pypi:
