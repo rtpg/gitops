@@ -6,7 +6,7 @@ from gitops.utils.apps import App, get_app_details, get_apps
 
 from .utils.cli import success, warning
 
-__version__ = "0.13.2"
+__version__ = "0.14.0"
 
 
 # Checking gitops version matches cluster repo version.
