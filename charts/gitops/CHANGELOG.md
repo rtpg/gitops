@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.13.3](https://github.com/uptick/gitops/compare/helm-v0.13.2...helm-v0.13.3) (2024-12-06)
+
+
+### Bug Fixes
+
+* remove slack_url from helm chart ([aa4bf8b](https://github.com/uptick/gitops/commit/aa4bf8bbef5fe598149db554660eedc1b3a587fb))
+
 ## [0.13.2](https://github.com/uptick/gitops/compare/helm-v0.13.1...helm-v0.13.2) (2024-12-06)
 
 
