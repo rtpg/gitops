@@ -42,6 +42,7 @@ spec:
             memory: "750Mi"
           limits:
             memory: "1500Mi"
+
         envFrom:
         - configMapRef:
             name: {{ .Release.Name }}-environment

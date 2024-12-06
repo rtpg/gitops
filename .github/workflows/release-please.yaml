@@ -38,9 +38,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Publish Helm charts
-        uses: helm/chart-releaser-action@v1.6.0
-        env:
-          CR_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
+        uses: stefanprodan/helm-gh-pages@master
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
   publish_to_pypi:
     name: Publishes tag to pypi
     runs-on: ubuntu-latest
