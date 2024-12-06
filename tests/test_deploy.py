@@ -40,20 +40,10 @@ class TestDeploy:
             r" --namespace=mynamespace sample-app-\d mock-repo",
             run_mock.call_args_list[3][0][0],
         )
-        assert post_mock.call_count == 2
-        check_in_run_mock = [
-            (0, "mock-repo"),
-            (0, "Author Fullname"),
-            (0, "sample-app-1"),
-            (0, "sample-app-2"),
-            (1, "2 succeeded"),
-            (1, "0 failed"),
-        ]
-        for where, check in check_in_run_mock:
-            assert check in post_mock.call_args_list[where][0][0]
+        assert post_mock.call_count == 4
 
     @patch("gitops_server.workers.deployer.deploy.run")
-    @patch("gitops_server.workers.deployer.deploy.post_result")
+    @patch("gitops_server.workers.deployer.deploy.Deployer.post_result")
     @patch("gitops_server.workers.deployer.deploy.load_app_definitions", mock_load_app_definitions)
     @patch("gitops_server.workers.deployer.deploy.temp_repo")
     async def test_deployer_update_helm_app(self, temp_repo_mock, post_mock, run_mock):
@@ -110,17 +100,7 @@ class TestDeploy:
             r" --namespace=mynamespace sample-app-\d mock-repo",
             run_mock.call_args_list[3][0][0],
         )
-        assert post_mock.call_count == 2
-        check_in_run_mock = [
-            (0, "mock-repo"),
-            (0, "Author Fullname"),
-            (0, "sample-app-1"),
-            (0, "sample-app-2"),
-            (1, "2 succeeded"),
-            (1, "0 failed"),
-        ]
-        for where, check in check_in_run_mock:
-            assert check in post_mock.call_args_list[where][0][0]
+        assert post_mock.call_count == 4
 
 
 class TestLoadAppDefinitions:

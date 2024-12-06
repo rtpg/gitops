@@ -5,6 +5,7 @@ import os
 import tempfile
 import time
 import uuid
+from typing import Any
 
 from opentelemetry import trace
 
@@ -21,36 +22,7 @@ tracer = trace.get_tracer(__name__)
 BASE_REPO_DIR = "/var/gitops/repos"
 ROLE_ARN = f"arn:aws:iam::{settings.ACCOUNT_ID}:role/GitopsAccess"
 logger = logging.getLogger("gitops")
-GITOPS_MAX_PARALLEL_DEPLOYS = os.environ.get("GITOPS_MAX_PARALLEL_DEPLOYS", "5")
 MAX_HELM_HISTORY = 3
-
-
-@tracer.start_as_current_span("post_init_summary")
-async def post_init_summary(source, username, added_apps, updated_apps, removed_apps, commit_message):
-    deltas = ""
-    for typ, d in [("Adding", added_apps), ("Updating", updated_apps), ("Removing", removed_apps)]:
-        if d:
-            deltas += f"\n\t• {typ}: {', '.join(f'`{app}`' for app in sorted(d))}"
-    await slack.post(
-        f"A deployment from `{source}` has been initiated by *{username}* for cluster"
-        f" `{settings.CLUSTER_NAME}`, the following apps will be updated:{deltas}\nCommit Message:"
-        f" {commit_message}"
-    )
-
-
-@tracer.start_as_current_span("post_result")
-async def post_result(app: App, result: UpdateAppResult, deployer: "Deployer", **kwargs):
-    if result["exit_code"] != 0:
-        deploy_result = await handle_failed_deploy(app, result, deployer, **kwargs)
-        message = (
-            deploy_result["slack_message"]
-            or f"Failed to deploy app `{result['app_name']}` for cluster `{settings.CLUSTER_NAME}`:\n>>>{result['output']}"
-        )
-
-        await slack.post(message)
-
-    else:
-        await handle_successful_deploy(app, result, deployer)
 
 
 @tracer.start_as_current_span("post_result_summary")
@@ -91,7 +63,13 @@ class Deployer:
         self.skip_migrations = skip_migrations
         # Max parallel helm installs at a time
         # Kube api may rate limit otherwise
-        self.semaphore = asyncio.Semaphore(int(GITOPS_MAX_PARALLEL_DEPLOYS))
+        self.semaphore = asyncio.Semaphore(int(settings.GITOPS_MAX_PARALLEL_DEPLOYS))
+
+        # Track which ones we've deployed and which ones failed
+        self.successful_apps: set[str] = set()
+        self.failed_apps: set[str] = set()
+
+        self.post_ts = None
 
     @classmethod
     async def from_push_event(cls, push_event):
@@ -116,35 +94,28 @@ class Deployer:
         )
 
     async def deploy(self):
-        added_apps, updated_apps, removed_apps = self.calculate_app_deltas()
+        self.added_apps, self.updated_apps, self.removed_apps = self.calculate_app_deltas()
         current_span = trace.get_current_span()
         if current_span:
-            current_span.set_attribute("gitops.added_apps", len(added_apps))
-            current_span.set_attribute("gitops.updated_aps", len(updated_apps))
-            current_span.set_attribute("gitops.removed_app", len(removed_apps))
-        if not (added_apps | updated_apps | removed_apps):
+            current_span.set_attribute("gitops.added_apps", len(self.added_apps))
+            current_span.set_attribute("gitops.updated_aps", len(self.updated_apps))
+            current_span.set_attribute("gitops.removed_app", len(self.removed_apps))
+        if not (self.added_apps | self.updated_apps | self.removed_apps):
             logger.info("No deltas; aborting.")
             return
         logger.info(
-            f"Running deployment for these deltas: A{list(added_apps)}, U{list(updated_apps)},"
-            f" R{list(removed_apps)}"
+            f"Running deployment for these deltas: A{list(self.added_apps)}, U{list(self.updated_apps)},"
+            f" R{list(self.removed_apps)}"
         )
-        await post_init_summary(
-            source=self.current_app_definitions.name,
-            username=self.author_name,
-            added_apps=added_apps,
-            updated_apps=updated_apps,
-            removed_apps=removed_apps,
-            commit_message=self.commit_message,
-        )
+        self.post_ts = await self.post_deploy_summary()
         update_results = await asyncio.gather(
             *[
                 self.update_app_deployment(self.current_app_definitions.apps[app_name])
-                for app_name in (added_apps | updated_apps)
+                for app_name in (self.added_apps | self.updated_apps)
             ]
         )
         uninstall_results = await asyncio.gather(
-            *[self.uninstall_app(self.previous_app_definitions.apps[app_name]) for app_name in removed_apps]
+            *[self.uninstall_app(self.previous_app_definitions.apps[app_name]) for app_name in self.removed_apps]
         )
         await post_result_summary(self.current_app_definitions.name, update_results + uninstall_results)
 
@@ -155,7 +126,7 @@ class Deployer:
                 result = await run(f"helm uninstall {app.name} -n {app.namespace}", suppress_errors=True)
                 if result:
                     update_result = UpdateAppResult(app_name=app.name, slack_message="", **result)
-                await post_result(
+                await self.post_result(
                     app=app,
                     result=update_result,
                     deployer=self,
@@ -225,10 +196,10 @@ class Deployer:
 
                 update_result = UpdateAppResult(app_name=app.name, slack_message="", **result)
 
-                await post_result(app=app, result=update_result, deployer=self, from_timestamp=from_timestamp)
+                await self.post_result(app=app, result=update_result, deployer=self, from_timestamp=from_timestamp)
             return update_result
 
-    def calculate_app_deltas(self):
+    def calculate_app_deltas(self) -> tuple[set[str], set[str], set[str]]:
         cur = self.current_app_definitions.apps.keys()
         prev = self.previous_app_definitions.apps.keys()
 
@@ -236,7 +207,7 @@ class Deployer:
         common = cur & prev
         removed = prev - cur
 
-        updated = set()
+        updated: set[str] = set()
         for app_name in common:
             cur_app = self.current_app_definitions.apps[app_name]
             prev_app = self.previous_app_definitions.apps[app_name]
@@ -246,3 +217,44 @@ class Deployer:
                     continue
                 updated.add(app_name)
         return added, updated, removed
+
+    @tracer.start_as_current_span("post_result")
+    async def post_result(self, app: App, result: UpdateAppResult, deployer: "Deployer", **kwargs: Any) -> None:
+        if result["exit_code"] != 0:
+            self.failed_apps.add(app.name)
+            deploy_result = await handle_failed_deploy(app, result, deployer, **kwargs)
+            message = (
+                deploy_result["slack_message"]
+                or f"Failed to deploy app `{result['app_name']}` for cluster `{settings.CLUSTER_NAME}`:\n>>>{result['output']}"
+            )
+            await slack.post(message)
+        else:
+            self.successful_apps.add(app.name)
+            await handle_successful_deploy(app, result, deployer)
+
+        await self.post_deploy_summary()
+
+    @tracer.start_as_current_span("post_init_summary")
+    async def post_deploy_summary(self):
+        def get_app_formatted(app: str) -> str:
+            if app in self.successful_apps:
+                return f":tick: `{app}`"
+            elif app in self.failed_apps:
+                return f":x: `{app}`"
+            else:
+                return f"`{app}`"
+
+        deltas = ""
+        for typ, d in [("Adding", self.added_apps), ("Updating", self.updated_apps), ("Removing", self.removed_apps)]:
+            if d:
+                deltas += f"\n\t• {typ}: {', '.join(get_app_formatted(app) for app in sorted(d))}"
+
+        message = (
+            f"A deployment from `{self.current_app_definitions.name}` has been initiated by *{self.author_email}* for cluster"
+            f" `{settings.CLUSTER_NAME}`, the following apps will be updated:{deltas}\nCommit Message:"
+            f" {self.commit_message}"
+        )
+        if not self.post_ts:
+            await slack.post(message=message)
+        else:
+            await slack.update(ts=self.ts, message=message)

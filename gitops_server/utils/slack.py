@@ -1,15 +1,14 @@
 import dataclasses
 import logging
-import os
 from collections.abc import Iterable
 
 import httpx
+import slack_sdk
+
+from gitops_server import settings
 
 logger = logging.getLogger("gitops")
-
-SLACK_URL = os.environ.get("SLACK_URL")
-SLACK_API_USERS_URL = os.environ.get("SLACK_API_USERS_URL", "https://slack.com/api/users.list")
-SLACK_TOKEN = os.environ.get("SLACK_TOKEN")
+client = slack_sdk.WebClient(token=settings.SLACK_TOKEN)
 
 
 @dataclasses.dataclass
@@ -28,31 +27,43 @@ class SlackGroup(SlackUser):
         return f"<!subteam^{self.id}|{self.name}>"
 
 
-async def post(message: str) -> None:
-    """Post a message to a slack channel
-
-    Uses the environment variable `SLACK_URL` to know which channel to post to.
-    This URL is obtained by registering an integration with Slack.
-    """
+async def post(message: str) -> str | None:
+    """Post a message to a slack channel"""
     logger.info("POSTING TO SLACK")
-    data = {"text": message}
-    async with httpx.AsyncClient() as client:
-        if SLACK_URL:
-            response = await client.post(SLACK_URL, json=data)
-            if response.status_code >= 300:
-                logger.warning("Failed to post a message to slack (see below):")
-                logger.error(f"{message}", exc_info=True)
+    if settings.SLACK_TOKEN and settings.SLACK_CHANNEL_ID:
+        response = client.chat_postMessage(channel=settings.SLACK_CHANNEL_ID, text=message)
+        if response.status_code >= 300:
+            logger.warning("Failed to post a message to slack (see below):")
+            logger.error(f"{message}", exc_info=True)
+        else:
+            return response.data["ts"]  # type: ignore
+    return None
+
+
+async def update(*, ts: str, message: str) -> str | None:
+    """Update an existing  message to a slack channel
+
+    https://api.slack.com/methods/chat.update
+    """
+    if settings.SLACK_TOKEN and settings.SLACK_CHANNEL_ID:
+        response = client.chat_update(channel=settings.SLACK_CHANNEL_ID, ts=ts, text=message)
+        if response.status_code >= 300:
+            logger.warning("Failed to post a message to slack (see below):")
+            logger.error(f"{message}", exc_info=True)
+        else:
+            return response.data["ts"]  # type: ignore
+    return None
 
 
 async def find_commiter_slack_user(name: str, email: str) -> SlackUser | None:
     """Find a slack user by name or email using the slack API"""
-    if not SLACK_TOKEN:
+    if not settings.SLACK_TOKEN:
         return None
 
     async with httpx.AsyncClient() as client:
         response = await client.get(
-            f"{SLACK_API_USERS_URL}?limit=5&pretty=1",
-            headers={"Authorization": f"Bearer {SLACK_TOKEN}"},
+            f"{settings.SLACK_API_USERS_URL}?limit=5&pretty=1",
+            headers={"Authorization": f"Bearer {settings.SLACK_TOKEN}"},
             params={"name": name, "email": email},
         )
         data = response.json()

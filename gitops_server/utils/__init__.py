@@ -1,7 +1,7 @@
 import asyncio
 import logging
-from pathlib import Path
 from collections.abc import Callable
+from pathlib import Path
 
 from ..types import RunOutput
 

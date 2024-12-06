@@ -296,6 +296,7 @@ server = [
     { name = "httpx" },
     { name = "kubernetes-asyncio" },
     { name = "sentry-sdk" },
+    { name = "slack-sdk" },
     { name = "uptick-observability", extra = ["fastapi"] },
     { name = "uvicorn" },
 ]
@@ -325,6 +326,7 @@ requires-dist = [
     { name = "packaging", specifier = ">=24.1" },
     { name = "pyyaml", specifier = ">=6.0.2" },
     { name = "sentry-sdk", marker = "extra == 'server'", specifier = ">=1.3.0" },
+    { name = "slack-sdk", marker = "extra == 'server'", specifier = ">=3.33.5" },
     { name = "tabulate", specifier = ">=0.8.9" },
     { name = "uptick-observability", extras = ["fastapi"], marker = "extra == 'server'", specifier = ">=0.2.2" },
     { name = "uvicorn", marker = "extra == 'server'", specifier = ">=0.17.6" },
@@ -1088,6 +1090,15 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/71/39/171f1c67cd00715f190ba0b100d606d440a28c93c7714febeca8b79af85e/six-1.16.0.tar.gz", hash = "sha256:1e61c37477a1626458e36f7b1d82aa5c9b094fa4802892072e49de9c60c4c926", size = 34041 }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/d9/5a/e7c31adbe875f2abbb91bd84cf2dc52d792b5a01506781dbcf25c91daf11/six-1.16.0-py2.py3-none-any.whl", hash = "sha256:8abb2f1d86890a2dfb989f9a77cfcfd3e47c2a354b01111771326f8aa26e0254", size = 11053 },
+]
+
+[[package]]
+name = "slack-sdk"
+version = "3.33.5"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/48/06/2b567dbd5869b4a27e0612bf0cd5a8b852a94a2fc877a4488f420b8506ed/slack_sdk-3.33.5.tar.gz", hash = "sha256:a5e74c00c99dc844ad93e501ab764a20d86fa8184bbc9432af217496f632c4ee", size = 233265 }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/fc/1c/b8e4bc3c26ebcdf360fd70c58a7bc01552f440fd119523204fa005681a40/slack_sdk-3.33.5-py2.py3-none-any.whl", hash = "sha256:b8cccadfa3d4005a5e6529f52000d25c583f46173fda8e9136fdd2bc58923ff6", size = 292279 },
 ]
 
 [[package]]
