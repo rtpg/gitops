@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.0.0](https://github.com/uptick/gitops/compare/cli-v0.14.1...cli-v1.0.0) (2025-01-16)
+
+
+### ⚠ BREAKING CHANGES
+
+* exit early if the gitops version is below the cluster minimum version
+
+### Features
+
+* exit early if the gitops version is below the cluster minimum version ([790ef4e](https://github.com/uptick/gitops/commit/790ef4e75b92b5a68fdddc0b0d215a224ac6b5c0))
+
+
+### Documentation
+
+* clarify installation instructions ([5171917](https://github.com/uptick/gitops/commit/517191793c3a73eff9a02cb6bdd9ffe1bbaf2ee8))
+
 ## [0.14.1](https://github.com/uptick/gitops/compare/cli-v0.14.0...cli-v0.14.1) (2024-12-06)
 
 
