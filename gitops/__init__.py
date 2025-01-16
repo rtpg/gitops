@@ -27,5 +27,6 @@ if versions_path.exists():
                 f" requirement {success(min_gitops_version)}.",
                 file=sys.stderr,
             )
+            sys.exit(1)
 
 __all__ = ["App", "get_app_details", "get_apps", "__version__"]
