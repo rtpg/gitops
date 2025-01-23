@@ -34,7 +34,7 @@ jobs:
   publish_helm_chart:
     runs-on: ubuntu-latest
     needs: release-please
-    if: ${{ needs.release-please.outputs.server-version }} || ${{ needs.release-please.outputs.helm-version }}
+    if: ${{ needs.release-please.outputs.helm-version }}
     steps:
       - uses: actions/checkout@v4
       - name: Publish Helm charts
