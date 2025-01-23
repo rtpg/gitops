@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0](https://github.com/uptick/gitops/compare/helm-v0.13.3...helm-v1.1.0) (2025-01-23)
+
+
+### Miscellaneous Chores
+
+* release 1.1.0 ([3873d12](https://github.com/uptick/gitops/commit/3873d12a3f1297151cf124cb66a7ca1f47496065))
+
 ## [0.13.3](https://github.com/uptick/gitops/compare/helm-v0.13.2...helm-v0.13.3) (2024-12-06)
 
 
