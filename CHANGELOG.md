@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.1](https://github.com/uptick/gitops/compare/cli-v1.0.0...cli-v1.0.1) (2025-01-23)
+
+
+### Bug Fixes
+
+* do not use --reload on server ([d785d88](https://github.com/uptick/gitops/commit/d785d88dfae8d3fe1073a7807933a68fd56dc975))
+
 ## [1.0.0](https://github.com/uptick/gitops/compare/cli-v0.14.1...cli-v1.0.0) (2025-01-16)
 
 
