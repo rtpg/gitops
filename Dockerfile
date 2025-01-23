@@ -50,4 +50,4 @@ ENV PYTHONPATH="$PYTHONPATH:/app"
 ENV ACCESS_LOG=""
 
 
-CMD ["uvicorn", "--host", "0.0.0.0", "--port", "8000", "gitops_server.main:app", "--reload"]
+CMD ["uvicorn", "--host", "0.0.0.0", "--port", "8000", "gitops_server.main:app"]
