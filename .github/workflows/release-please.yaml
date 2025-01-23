@@ -20,10 +20,10 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       cli-release-created: ${{ steps.release.outputs['release_created'] }}
-      server-release-created: ${{ steps.release.outputs['gitops_server--release_created'] }}
+      server-release-created: ${{ steps.release.outputs['release_created'] }}
       helm-release-created: ${{ steps.release.outputs['charts/gitops--release_created'] }}
       cli-version: ${{ steps.release.outputs['tag_name'] }}
-      server-version: ${{ steps.release.outputs['gitops_server--tag_name'] }}
+      server-version: ${{ steps.release.outputs['tag_name'] }}
       helm-version: ${{ steps.release.outputs['charts/gitops--tag_name'] }}
       sha: ${{ steps.release.outputs.sha }}
     steps:
@@ -62,6 +62,7 @@ jobs:
 
       - name: Publish Pypi Package
         uses: pypa/gh-action-pypi-publish@release/v1
+
   publish_docker_image:
     name: Build and Push Docker Image
     uses: uptick/actions/.github/workflows/ci.yaml@main
