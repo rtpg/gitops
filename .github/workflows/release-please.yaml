@@ -22,8 +22,7 @@ jobs:
       cli-release-created: ${{ steps.release.outputs['release_created'] }}
       server-release-created: ${{ steps.release.outputs['release_created'] }}
       helm-release-created: ${{ steps.release.outputs['charts/gitops--release_created'] }}
-      cli-version: ${{ steps.release.outputs['tag_name'] }}
-      server-version: server-v${{ steps.release.outputs['major'] }}.${{ steps.release.outputs['minor']}}.${{steps.release.outputs['patch']}}
+      server-version: ${{ steps.release.outputs['tag_name'] }}
       helm-version: ${{ steps.release.outputs['charts/gitops--tag_name'] }}
       sha: ${{ steps.release.outputs.sha }}
     steps:
@@ -67,7 +66,7 @@ jobs:
     name: Build and Push Docker Image
     uses: uptick/actions/.github/workflows/ci.yaml@main
     needs: release-please
-    if: ${{ needs.release-please.outputs.server-version }}
+    if: ${{ needs.release-please.outputs.server-release-created}}
     secrets:
       SECRET_ENV: "${{ secrets.CLUSTER_KEY }}"
     #https://github.com/uptick/actions/blob/main/.github/workflows/ci.yaml
