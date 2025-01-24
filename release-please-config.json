@@ -1,7 +1,7 @@
 {
     "packages": {
       ".": {
-        "package-name": "cli",
+        "package-name": "gitops",
         "release-type": "python",
         "changelog-path": "CHANGELOG.md",
         "exclude-paths": [
