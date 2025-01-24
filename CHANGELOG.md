@@ -1,27 +1,5 @@
 # Changelog
 
-## [1.1.0](https://github.com/uptick/gitops/compare/cli-v1.0.1...cli-v1.1.0) (2025-01-23)
-
-
-### Features
-
-* bump to 1.1 please ([4ed8ed3](https://github.com/uptick/gitops/commit/4ed8ed38ae94103c559caed9054e8dcc2ddd7868))
-* maybe we can just modify the release-please-manifest ([e374d14](https://github.com/uptick/gitops/commit/e374d14982f073fb4f776295a6975ef0714d501e))
-
-
-### Bug Fixes
-
-* bumping gitops_server ([b6a1d19](https://github.com/uptick/gitops/commit/b6a1d194a5900db0eacb1650c799ead24e5be981))
-* fix broken gitops server release process by merging with regular gitops cli release ([739ead0](https://github.com/uptick/gitops/commit/739ead04ac77d5d2798d4d243aee2d90cffeb645))
-* trigger build ([7afa38f](https://github.com/uptick/gitops/commit/7afa38f2cda0260cee0d28224c20d02baa3461a1))
-* trigger gitops build ([0345a3b](https://github.com/uptick/gitops/commit/0345a3be7db914ca6e6499c4b7aa737c13fd112c))
-
-
-### Miscellaneous Chores
-
-* trigger release for [gitops_server] ([8ec041a](https://github.com/uptick/gitops/commit/8ec041a8f7d20916e84bce04d6e9669ec07829e7))
-* trigger release for [gitops_server] ([1389531](https://github.com/uptick/gitops/commit/13895316fb92b837e08c6b591cc420ec46a79ca3))
-
 ## [1.0.1](https://github.com/uptick/gitops/compare/cli-v1.0.1...cli-v1.0.1) (2025-01-23)
 
 
