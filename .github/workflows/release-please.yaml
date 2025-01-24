@@ -23,7 +23,7 @@ jobs:
       server-release-created: ${{ steps.release.outputs['release_created'] }}
       helm-release-created: ${{ steps.release.outputs['charts/gitops--release_created'] }}
       cli-version: ${{ steps.release.outputs['tag_name'] }}
-      server-version: server-v${{ steps.release.outputs['major'] }}-${{ steps.release.outputs['minor']}}-${{steps.release.outputs['patch']}}
+      server-version: server-v${{ steps.release.outputs['major'] }}.${{ steps.release.outputs['minor']}}.${{steps.release.outputs['patch']}}
       helm-version: ${{ steps.release.outputs['charts/gitops--tag_name'] }}
       sha: ${{ steps.release.outputs.sha }}
     steps:
