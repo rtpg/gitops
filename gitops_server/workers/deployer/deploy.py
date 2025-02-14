@@ -11,7 +11,7 @@ from opentelemetry import trace
 
 from gitops.common.app import App
 from gitops_server import settings
-from gitops_server.types import AppDefinitions, UpdateAppResult
+from gitops_server.types import AppDefinitions, RunOutput, UpdateAppResult
 from gitops_server.utils import get_repo_name_from_url, github, run, slack
 from gitops_server.utils.git import temp_repo
 
@@ -133,6 +133,17 @@ class Deployer:
                 )
             return update_result
 
+    async def rollback_deployment(self, app: App) -> None:
+        with tracer.start_as_current_span("rollback_deployment", attributes={"app": app.name}):
+            logger.warning(
+                "Rolling back %s deployment due to previous failed helm install",
+                app.name,
+            )
+            await run(
+                f"helm rollback --namespace={app.namespace} {app.name}",
+                suppress_errors=True,
+            )
+
     async def update_app_deployment(self, app: App) -> UpdateAppResult | None:
         app.set_value("deployment.labels.gitops/deploy_id", self.deploy_id)
         app.set_value("deployment.labels.gitops/status", github.STATUSES.in_progress)
@@ -155,18 +166,27 @@ class Deployer:
                             os.fsync(cfg.fileno())
 
                             with tracer.start_as_current_span("helm_upgrade"):
-                                result = await run(
-                                    "helm secrets upgrade --create-namespace"
-                                    f" --history-max {MAX_HELM_HISTORY}"
-                                    " --install"
-                                    " --timeout=600s"
-                                    f"{' --set skip_migrations=true' if self.skip_migrations else ''}"
-                                    f" -f {cfg.name}"
-                                    f" --namespace={app.namespace}"
-                                    f" {app.name}"
-                                    f" {chart_folder_path}",
-                                    suppress_errors=True,
-                                )
+
+                                async def upgrade_helm_git() -> RunOutput:
+                                    result = await run(
+                                        "helm secrets upgrade --create-namespace"
+                                        f" --history-max {MAX_HELM_HISTORY}"
+                                        " --install"
+                                        " --timeout=600s"
+                                        f"{' --set skip_migrations=true' if self.skip_migrations else ''}"
+                                        f" -f {cfg.name}"
+                                        f" --namespace={app.namespace}"
+                                        f" {app.name}"
+                                        f" {chart_folder_path}",
+                                        suppress_errors=True,
+                                    )
+                                    return result
+
+                                result = await upgrade_helm_git()
+                                if result["exit_code"] != 0 and "is in progress" in result["output"]:
+                                    await self.rollback_deployment(app)
+                                    result = await upgrade_helm_git()
+
                 elif app.chart.type == "helm":
                     span.set_attribute("gitops.chart.type", "helm")
                     with tempfile.NamedTemporaryFile(suffix=".yml") as cfg:
@@ -178,18 +198,26 @@ class Deployer:
                             await run(f"helm repo add {app.chart.helm_repo} {app.chart.helm_repo_url}")
 
                         with tracer.start_as_current_span("helm_upgrade"):
-                            result = await run(
-                                "helm secrets upgrade --create-namespace"
-                                f" --history-max {MAX_HELM_HISTORY}"
-                                " --install"
-                                " --timeout=600s"
-                                f"{' --set skip_migrations=true' if self.skip_migrations else ''}"
-                                f" -f {cfg.name}"
-                                f" --namespace={app.namespace}"
-                                f" {app.name}"
-                                f" {app.chart.helm_chart} {chart_version_arguments}",
-                                suppress_errors=True,
-                            )
+
+                            async def upgrade_helm_chart() -> RunOutput:
+                                result = await run(
+                                    "helm secrets upgrade --create-namespace"
+                                    f" --history-max {MAX_HELM_HISTORY}"
+                                    " --install"
+                                    " --timeout=600s"
+                                    f"{' --set skip_migrations=true' if self.skip_migrations else ''}"
+                                    f" -f {cfg.name}"
+                                    f" --namespace={app.namespace}"
+                                    f" {app.name}"
+                                    f" {app.chart.helm_chart} {chart_version_arguments}",
+                                    suppress_errors=True,
+                                )
+                                return result
+
+                            result = await upgrade_helm_chart()
+                            if result["exit_code"] != 0 and "is in progress" in result["output"]:
+                                await self.rollback_deployment(app)
+                                result = await upgrade_helm_chart()
                 else:
                     logger.warning("Local is not implemented yet")
                     return None
