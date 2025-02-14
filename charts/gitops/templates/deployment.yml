@@ -41,7 +41,7 @@ spec:
           requests:
             memory: "750Mi"
           limits:
-            memory: "1500Mi"
+            memory: "2500Mi"
 
         envFrom:
         - configMapRef:
