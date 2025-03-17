@@ -50,10 +50,13 @@ async def update_issue_from_deployment_url(app: App, deployment_url: str, **kwar
 
 async def handle_successful_deploy(app: App, result, deployer, **kwargs) -> UpdateAppResult:
     github_deployment_url = str(app.values.get("github/deployment_url", ""))
+    # I know this shouldn't be uptick specific but for now it is.
+    environment_url = app.values.get("github/environment_url", "") or f"https://{app.name}.onuptick.com"
     await github.update_deployment(
         github_deployment_url,
-        status=github.STATUSES.in_progress,
+        status=github.STATUSES.success,
         description="Helm installed app into cluster. Waiting for pods to deploy.",
+        environment_url=environment_url,
     )
     return result
 

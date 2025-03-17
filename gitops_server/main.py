@@ -13,7 +13,7 @@ from uptick_observability.logging import (  # type: ignore[import-untyped]
 
 from gitops_server import settings
 from gitops_server.app import app
-from gitops_server.workers import DeploymentStatusWorker, DeployQueueWorker
+from gitops_server.workers import DeployQueueWorker
 
 manually_instrument_logging()
 manually_instrument_fastapi()
@@ -63,9 +63,6 @@ async def startup_event():
     loop = asyncio.get_running_loop()
     deploy_queue_worker = DeployQueueWorker.get_worker()
     deploy_queue_worker.task = asyncio.ensure_future(deploy_queue_worker.run(), loop=loop)
-
-    deployment_status_worker = DeploymentStatusWorker.get_worker()
-    deployment_status_worker.task = asyncio.ensure_future(deployment_status_worker.run(), loop=loop)
 
 
 def get_digest(data: bytes) -> str:
