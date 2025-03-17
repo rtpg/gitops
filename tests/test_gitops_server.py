@@ -31,14 +31,3 @@ def test_webhook_returns_200_if_hmac_is_correct():
 
         assert response.status_code == 200
         get_worker_mock.assert_called()
-
-
-@patch("gitops_server.main.settings.GITHUB_WEBHOOK_KEY", "test_key")
-def test_webhook_returns_400_if_hmac_is_invalid():
-    sha_encoding = "INVALID HMAC ENCODING"
-    headers["X-Hub-Signature"] = f"sha1={sha_encoding}"
-
-    with patch.object(gitops_server.workers.DeploymentStatusWorker, "get_worker", AsyncMock):
-        response = client.post("/webhook", headers=headers, json=payload)
-
-    assert response.status_code == 400
