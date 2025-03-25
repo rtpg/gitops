@@ -70,6 +70,7 @@ class Deployer:
         self.failed_apps: set[str] = set()
 
         self.post_ts: str | None = None
+        self.skip_deploy = "--skip-deploy" in commit_message
 
     @classmethod
     async def from_push_event(cls, push_event):
@@ -94,6 +95,10 @@ class Deployer:
         )
 
     async def deploy(self):
+        if self.skip_deploy:
+            logger.info("Skipping deploy due to `--skip-deploy` flag.")
+            return
+
         self.added_apps, self.updated_apps, self.removed_apps = self.calculate_app_deltas()
         current_span = trace.get_current_span()
         if current_span:
