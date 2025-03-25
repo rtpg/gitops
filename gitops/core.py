@@ -42,6 +42,7 @@ def bump(  # noqa: C901
     push=False,
     redeploy=False,
     skip_migrations=False,
+    skip_deploy=False,
 ):
     """Bump image tag on selected app(s).
     Provide `image_tag` to set to a specific image tag, or provide `prefix` to use latest image
@@ -50,6 +51,7 @@ def bump(  # noqa: C901
     Provide `push` to automatically push the commit (and retry on conflict.)
     Provide `redeploy` to redeploy servers even if nothing has changed.
     Provide `skip_migrations` to disable running migrations via helm hooks.
+    Provide `skip_deploy` to skip deploying for non functional changes.
     """
     prompt_message = "The following apps will have their image bumped"
     if image_tag:
@@ -119,6 +121,8 @@ def bump(  # noqa: C901
         commit_message += f" to use prefix {prefix}"
     if skip_migrations:
         commit_message += " --skip-migrations"
+    if skip_deploy:
+        commit_message += " --skip-deploy"
 
     run(f'cd {get_apps_directory()}; git commit -am "{commit_message}."')
 

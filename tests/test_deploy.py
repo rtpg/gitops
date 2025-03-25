@@ -7,7 +7,7 @@ from gitops.common.app import App
 from gitops_server.types import AppDefinitions
 from gitops_server.workers.deployer import Deployer
 
-from .sample_data import SAMPLE_GITHUB_PAYLOAD, SAMPLE_GITHUB_PAYLOAD_SKIP_MIGRATIONS
+from .sample_data import SAMPLE_GITHUB_PAYLOAD, SAMPLE_GITHUB_PAYLOAD_SKIP_DEPLOY, SAMPLE_GITHUB_PAYLOAD_SKIP_MIGRATIONS
 from .utils import create_test_yaml, mock_load_app_definitions
 
 # Patch gitops_server.git.run & check correct commands + order
@@ -101,6 +101,22 @@ class TestDeploy:
             run_mock.call_args_list[3][0][0],
         )
         assert post_mock.call_count == 2
+
+    @patch("gitops_server.workers.deployer.deploy.run")
+    @patch("gitops_server.utils.slack.post")
+    @patch("gitops_server.workers.deployer.deploy.load_app_definitions", mock_load_app_definitions)
+    @patch("gitops_server.workers.deployer.deploy.temp_repo")
+    async def test_skip_deploy_in_commit_message_should_not_run_deployment(self, temp_repo_mock, post_mock, run_mock):
+        """Fake a deploy to two servers, bumping fg from 2 to 4."""
+        run_mock.return_value = {"exit_code": 0, "output": ""}
+        temp_repo_mock.return_value.__aenter__.return_value = "mock-repo"
+        deployer = await Deployer.from_push_event(SAMPLE_GITHUB_PAYLOAD_SKIP_DEPLOY)
+
+        assert deployer.skip_deploy is True
+        await deployer.deploy()
+
+        assert run_mock.call_count == 0
+        assert post_mock.call_count == 0
 
 
 class TestLoadAppDefinitions:
