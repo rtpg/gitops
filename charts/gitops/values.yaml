@@ -30,7 +30,18 @@ nodeSelector: {}
 tolerations: []
 
 affinity: {}
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
+  # maxUnavailable: 1
 
+resources:
+  limits:
+    cpu: 500m
+    memory: 512Mi
+  requests:
+    cpu: 100m
+    memory: 128Mi
 serviceAccount:
   # Specifies whether a service account should be created
   create: true
