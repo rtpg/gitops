@@ -30,10 +30,11 @@ nodeSelector: {}
 tolerations: []
 
 affinity: {}
-podDisruptionBudget:
-  enabled: true
-  minAvailable: 1
-  # maxUnavailable: 1
+podDisruptionBudget: {}
+# podDisruptionBudget:
+#   enabled: true
+#   minAvailable: 1
+#   maxUnavailable: 1
 
 resources:
   limits:
