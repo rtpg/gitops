@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.0](https://github.com/uptick/gitops/compare/gitops-v1.3.1...gitops-v1.4.0) (2025-05-27)
+
+
+### Features
+
+* **.github/workflows:** Build docker images for graviton instances ([7350fca](https://github.com/uptick/gitops/commit/7350fca5135000456b97ad6eb64e703e7ab2ecba))
+
 ## [1.3.1](https://github.com/uptick/gitops/compare/gitops-v1.3.0...gitops-v1.3.1) (2025-04-14)
 
 
