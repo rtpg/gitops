@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.1](https://github.com/uptick/gitops/compare/gitops-v1.4.0...gitops-v1.4.1) (2025-06-04)
+
+
+### Bug Fixes
+
+* make sure to pull the right uv image for the target architecture ([9f9cf51](https://github.com/uptick/gitops/commit/9f9cf51d0d4430f7a535341ff295b003b490d418))
+
 ## [1.4.0](https://github.com/uptick/gitops/compare/gitops-v1.3.1...gitops-v1.4.0) (2025-05-27)
 
 
