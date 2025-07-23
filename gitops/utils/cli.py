@@ -38,7 +38,7 @@ def confirm(message: str = "") -> bool:
 def confirm_dangerous_command() -> None:
     message = (
         "You are about to execute a dangerous command against a"
-        f" {colourise('production' , Fore.RED)} environment. Please ensure you are pairing with"
+        f" {colourise('production', Fore.RED)} environment. Please ensure you are pairing with"
         " someone else."
     )
     # TODO. Include an actual multi person MFA to proceed.

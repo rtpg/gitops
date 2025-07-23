@@ -6,6 +6,7 @@ import pytest
 from gitops.common.app import App
 from gitops_server.types import AppDefinitions
 from gitops_server.workers.deployer import Deployer
+from gitops_server.workers.deployer.semaphore_manager import AppSemaphoreManager
 
 from .sample_data import SAMPLE_GITHUB_PAYLOAD, SAMPLE_GITHUB_PAYLOAD_SKIP_DEPLOY, SAMPLE_GITHUB_PAYLOAD_SKIP_MIGRATIONS
 from .utils import create_test_yaml, mock_load_app_definitions
@@ -17,6 +18,10 @@ from .utils import create_test_yaml, mock_load_app_definitions
 
 @pytest.mark.asyncio
 class TestDeploy:
+    def setup_method(self):
+        """Reset singleton instance between tests."""
+        AppSemaphoreManager._instance = None
+
     @patch("gitops_server.workers.deployer.deploy.run")
     @patch("gitops_server.utils.slack.post")
     @patch("gitops_server.workers.deployer.deploy.load_app_definitions", mock_load_app_definitions)
@@ -25,7 +30,8 @@ class TestDeploy:
         """Fake a deploy to two servers, bumping fg from 2 to 4."""
         run_mock.return_value = {"exit_code": 0, "output": ""}
         temp_repo_mock.return_value.__aenter__.return_value = "mock-repo"
-        deployer = await Deployer.from_push_event(SAMPLE_GITHUB_PAYLOAD)
+        semaphore_manager = AppSemaphoreManager()
+        deployer = await Deployer.from_push_event(SAMPLE_GITHUB_PAYLOAD, semaphore_manager)
         await deployer.deploy()
         assert run_mock.call_count == 4
         assert run_mock.call_args_list[0][0][0] == "cd mock-repo; helm dependency build"
@@ -63,7 +69,8 @@ class TestDeploy:
             },
         )
 
-        deployer = await Deployer.from_push_event(SAMPLE_GITHUB_PAYLOAD)
+        semaphore_manager = AppSemaphoreManager()
+        deployer = await Deployer.from_push_event(SAMPLE_GITHUB_PAYLOAD, semaphore_manager)
         await deployer.update_app_deployment(helm_app)
 
         assert run_mock.call_count == 2
@@ -85,7 +92,8 @@ class TestDeploy:
         """Fake a deploy to two servers, bumping fg from 2 to 4."""
         run_mock.return_value = {"exit_code": 0, "output": ""}
         temp_repo_mock.return_value.__aenter__.return_value = "mock-repo"
-        deployer = await Deployer.from_push_event(SAMPLE_GITHUB_PAYLOAD_SKIP_MIGRATIONS)
+        semaphore_manager = AppSemaphoreManager()
+        deployer = await Deployer.from_push_event(SAMPLE_GITHUB_PAYLOAD_SKIP_MIGRATIONS, semaphore_manager)
         await deployer.deploy()
         assert run_mock.call_count == 4
         assert run_mock.call_args_list[0][0][0] == "cd mock-repo; helm dependency build"
@@ -110,7 +118,8 @@ class TestDeploy:
         """Fake a deploy to two servers, bumping fg from 2 to 4."""
         run_mock.return_value = {"exit_code": 0, "output": ""}
         temp_repo_mock.return_value.__aenter__.return_value = "mock-repo"
-        deployer = await Deployer.from_push_event(SAMPLE_GITHUB_PAYLOAD_SKIP_DEPLOY)
+        semaphore_manager = AppSemaphoreManager()
+        deployer = await Deployer.from_push_event(SAMPLE_GITHUB_PAYLOAD_SKIP_DEPLOY, semaphore_manager)
 
         assert deployer.skip_deploy is True
         await deployer.deploy()
