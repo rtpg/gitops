@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.0](https://github.com/uptick/gitops/compare/gitops-v1.4.1...gitops-v1.5.0) (2025-07-23)
+
+
+### Features
+
+* implement concurrent deployments with per-app serialization ([6d3cc28](https://github.com/uptick/gitops/commit/6d3cc2827c75791aa10d6e12cb60192ed26129d4))
+
 ## [1.4.1](https://github.com/uptick/gitops/compare/gitops-v1.4.0...gitops-v1.4.1) (2025-06-04)
 
 
