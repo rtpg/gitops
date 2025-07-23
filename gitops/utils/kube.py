@@ -290,7 +290,7 @@ async def _run_job(
 
 async def wait_for_pod(context: str, namespace: str, pod: str) -> str | None:
     while True:
-        cmd = "kubectl get pod" f" --context {context}" f" -n {namespace}" ' -o jsonpath="{.status.phase}"' f" {pod}"
+        cmd = f'kubectl get pod --context {context} -n {namespace} -o jsonpath="{{.status.phase}}" {pod}'
         stdout, _, _ = await async_run(cmd)
         output = stdout.decode().lower()
         if output != "pending":

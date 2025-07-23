@@ -107,7 +107,7 @@ class App:
         """[610829907584.dkr.ecr.ap-southeast-2.amazonaws.com/uptick:yoink-9f03ac80f3]"""
         image = self.values.get("image", "")
         if isinstance(image, dict):
-            return f"{image['repository']}:{image.get('tag','latest')}"
+            return f"{image['repository']}:{image.get('tag', 'latest')}"
         else:
             return image
 

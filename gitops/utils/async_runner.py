@@ -62,7 +62,7 @@ async def run_tasks_async_with_progress(tasks, max_concurrency=10):
 async def print_async_complete(task, x, y, status_y_offset, win_info, sem):
     cor, name = task
     addstr(win_info, x, y, name)
-    output = f'{"-"*20}\n{progress(name)}\n{"-"*20}\n'
+    output = f"{'-' * 20}\n{progress(name)}\n{'-' * 20}\n"
     try:
         await sem.acquire()
         output += await cor
