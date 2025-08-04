@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.1](https://github.com/uptick/gitops/compare/gitops-v1.5.0...gitops-v1.5.1) (2025-08-04)
+
+
+### Bug Fixes
+
+* relaxing boto3 requirements ([75f82bb](https://github.com/uptick/gitops/commit/75f82bb8254546a037ea1055b8ebf404a919de45))
+
 ## [1.5.0](https://github.com/uptick/gitops/compare/gitops-v1.4.1...gitops-v1.5.0) (2025-07-23)
 
 
