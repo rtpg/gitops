@@ -15,6 +15,7 @@ from gitops_server import settings
 from gitops_server.app import app
 from gitops_server.workers import DeployQueueWorker
 
+LOGGING = DEFAULT_LOGGING_CONFIG_DICT
 manually_instrument_logging()
 manually_instrument_fastapi()
 
