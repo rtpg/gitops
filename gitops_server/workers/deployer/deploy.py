@@ -271,7 +271,7 @@ class Deployer:
                 deploy_result["slack_message"]
                 or f"Failed to deploy app `{result['app_name']}` for cluster `{settings.CLUSTER_NAME}`:\n>>>{result['output']}"
             )
-            await slack.post(message)
+            await slack.post_alert(message)
         else:
             self.successful_apps.add(app.name)
             await handle_successful_deploy(app, result, deployer)

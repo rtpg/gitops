@@ -27,11 +27,22 @@ class SlackGroup(SlackUser):
         return f"<!subteam^{self.id}|{self.name}>"
 
 
+async def post_alert(message: str) -> str | None:
+    """
+    Post a message to a slack alert channel (if it's configured) or the default slack channel
+    """
+    return await post_to_channel(message, channel_id=settings.SLACK_ALERT_CHANNEL_ID or settings.SLACK_CHANNEL_ID)
+
+
 async def post(message: str) -> str | None:
     """Post a message to a slack channel"""
+    return await post_to_channel(message, channel_id=settings.SLACK_CHANNEL_ID)
+
+
+async def post_to_channel(message: str, channel_id: str | None) -> str | None:
     logger.info("POSTING TO SLACK")
-    if settings.SLACK_TOKEN and settings.SLACK_CHANNEL_ID:
-        response = client.chat_postMessage(channel=settings.SLACK_CHANNEL_ID, text=message)
+    if settings.SLACK_TOKEN and channel_id:
+        response = client.chat_postMessage(channel=channel_id, text=message)
         if response.status_code >= 300:
             logger.warning("Failed to post a message to slack (see below):")
             logger.error(f"{message}", exc_info=True)
